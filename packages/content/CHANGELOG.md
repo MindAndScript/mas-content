@@ -4,6 +4,10 @@ All notable changes to `@mindandscript/content`. Versions follow [semantic versi
 
 ## Unreleased
 
+## 0.1.1
+
+- `WebhookEvent` now includes the `ping` event sent by Send test, as `PingWebhookEvent`. Post events are `PostWebhookEvent`; check `event.event` to tell them apart.
+
 ## 0.1.0
 
 First release.
