@@ -99,13 +99,17 @@ export interface PoweredByProps extends DivProps {
   link: PoweredByLink | Organization | null | undefined;
 }
 
-/** The Powered-by link your plan may require on pages that show posts. */
+/**
+ * The Powered-by link your plan may require on pages that show posts.
+ * It is `nofollow`: a link every site must show as a condition of use should
+ * not pass search ranking credit, under Google's link guidelines.
+ */
 export function PoweredBy({ link, className, ...rest }: PoweredByProps) {
   const value = link && 'poweredBy' in link ? link.poweredBy : link;
   if (!value) return null;
   return (
     <p {...rest} className={className ? `mns-powered-by ${className}` : 'mns-powered-by'}>
-      <a href={value.url} target="_blank" rel="noopener">
+      <a href={value.url} target="_blank" rel="nofollow noopener">
         {value.text}
       </a>
     </p>

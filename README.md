@@ -258,7 +258,7 @@ const org = await mas.org();
              width={post.coverImage.width} height={post.coverImage.height} fetchpriority="high" />
       )}
       <div class="mns-content" set:html={post.html} />
-      {org.poweredBy && <p class="mns-powered-by"><a href={org.poweredBy.url}>{org.poweredBy.text}</a></p>}
+      {org.poweredBy && <p class="mns-powered-by"><a href={org.poweredBy.url} rel="nofollow">{org.poweredBy.text}</a></p>}
     </article>
   </body>
 </html>
@@ -273,6 +273,8 @@ Ask for `format: 'json'` (or `'both'`) to get the TipTap document in `post.conte
 ## Powered-by link
 
 On the free plan, pages that show posts must show the Powered-by link. `org.poweredBy` is set when your plan needs it; `<PoweredBy link={org} />` renders it, and renders nothing when it is not needed.
+
+The link carries `rel="nofollow"`. Search engines treat a link that every site must show as a condition of use as one that should not pass ranking credit, so it costs your site nothing. If you write the link yourself, add `rel="nofollow"` too.
 
 ## License
 

@@ -35,7 +35,9 @@ describe('React components', () => {
 
   it('renders the Powered-by link from an org or a link, and nothing when off', () => {
     const link = { text: 'Powered by MindAndScript', url: 'https://mindandscript.com/business' };
-    expect(renderToStaticMarkup(<PoweredBy link={link} />)).toContain('href="https://mindandscript.com/business"');
+    const html = renderToStaticMarkup(<PoweredBy link={link} />);
+    expect(html).toContain('href="https://mindandscript.com/business"');
+    expect(html).toContain('rel="nofollow noopener"');
     expect(renderToStaticMarkup(<PoweredBy link={{ name: 'A', slug: 'a', logo: null, website: '', poweredBy: link }} />)).toContain('Powered by');
     expect(renderToStaticMarkup(<PoweredBy link={null} />)).toBe('');
   });
