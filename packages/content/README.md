@@ -22,7 +22,7 @@ npm install @mindandscript/content
 | `@mindandscript/content/styles.css` | Styles for post HTML, the table of contents, cover and Powered-by link |
 | `@mindandscript/content/seo` | `toMetadata`, `headTags`, `jsonLd`, `jsonLdScript`, `sitemapXml`, `sitemapUrls`, `rssXml`, `canonicalUrl` |
 | `@mindandscript/content/react` | `PostContent`, `PostCover`, `TableOfContents`, `JsonLd`, `PoweredBy` (React 18+, server-component safe) |
-| `@mindandscript/content/webhooks` | `verifyWebhook` for `post.published`, `post.updated`, `post.unpublished` and `post.deleted` |
+| `@mindandscript/content/webhooks` | `verifyWebhook` for `post.published`, `post.updated`, `post.unpublished`, `post.deleted` and the `ping` that Send test sends |
 
 ## Quick start
 
@@ -212,6 +212,7 @@ export async function POST(request: Request) {
       headers: request.headers,
       secret: process.env.MAS_WEBHOOK_SECRET!,
     });
+    if (event.event === 'ping') return new Response(null, { status: 204 }); // Send test
     revalidatePath(`/blog/${event.data.slug}`);
     if (event.data.previousSlug) revalidatePath(`/blog/${event.data.previousSlug}`);
     revalidatePath('/blog');

@@ -3,14 +3,19 @@
  * Node 20+, Next.js route handlers (Node or Edge), Cloudflare Workers and Deno.
  */
 
-export type WebhookEventName = 'post.published' | 'post.updated' | 'post.unpublished' | 'post.deleted';
+export type PostEventName = 'post.published' | 'post.updated' | 'post.unpublished' | 'post.deleted';
+export type WebhookEventName = PostEventName | 'ping';
 
-export interface WebhookEvent {
-  /** Unique per delivery attempt group; use it to ignore repeats. */
+interface EventBase {
+  /** The delivery id. Retries of one delivery share it, so use it to skip repeats. */
   id: string;
-  event: WebhookEventName;
   createdAt: string;
   organization: { slug: string };
+}
+
+/** A live post changed. */
+export interface PostWebhookEvent extends EventBase {
+  event: PostEventName;
   data: {
     slug: string;
     canonicalUrl: string | null;
@@ -20,6 +25,15 @@ export interface WebhookEvent {
     previousSlug?: string;
   };
 }
+
+/** Sent when someone presses Send test in the workspace. Answer 2xx and do nothing else. */
+export interface PingWebhookEvent extends EventBase {
+  event: 'ping';
+  data: { message: string };
+}
+
+/** Check `event.event` to tell them apart: `if (event.event === 'ping') return …`. */
+export type WebhookEvent = PostWebhookEvent | PingWebhookEvent;
 
 export class WebhookVerificationError extends Error {
   override readonly name = 'WebhookVerificationError';

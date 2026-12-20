@@ -16,6 +16,14 @@ describe('verifyWebhook', () => {
     await expect(verifyWebhook({ body, secret, headers: { 'x-mas-signature': sign(ts), 'x-mas-timestamp': String(ts) } })).resolves.toBeTruthy();
   });
 
+  it('narrows ping events apart from post events', async () => {
+    const ts = now();
+    const ping = JSON.stringify({ id: '2', event: 'ping', createdAt: '', organization: { slug: 'acme' }, data: { message: 'hi' } });
+    const event = await verifyWebhook({ body: ping, secret, headers: { 'x-mas-signature': sign(ts, ping), 'x-mas-timestamp': String(ts) } });
+    if (event.event === 'ping') expect(event.data.message).toBe('hi');
+    else throw new Error('expected a ping');
+  });
+
   it('rejects a changed body, a wrong secret and old timestamps', async () => {
     const ts = now();
     const headers = { 'x-mas-signature': sign(ts), 'x-mas-timestamp': String(ts) };
