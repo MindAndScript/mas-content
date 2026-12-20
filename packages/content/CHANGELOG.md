@@ -4,6 +4,13 @@ All notable changes to `@mindandscript/content`. Versions follow [semantic versi
 
 ## Unreleased
 
+## 0.1.3
+
+Documentation only; no code changes.
+
+- README: the Next.js section now uses Cache Components, the default for new Next.js 16 apps: `'use cache'` with `cacheLife` and one `cacheTag`, static post pages with `ensureStatic`, and a webhook route that calls `revalidateTag`. It links to the new Next.js starter and explains the setup for Next.js 15.
+- README: the `requestInit` example is now `{ cache: 'no-store' }`.
+
 ## 0.1.2
 
 Documentation and package details only; no code changes.
