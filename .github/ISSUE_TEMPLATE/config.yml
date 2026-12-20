@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Content API reference
+    url: https://mindandscript.com/developers
+    about: Endpoints, errors, webhooks and limits.
+  - name: Account, billing or API questions
+    url: mailto:developer@mindandscript.com
+    about: Questions about your MAS for Business organisation or the Content API itself.
