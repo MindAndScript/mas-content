@@ -1,0 +1,49 @@
+name: Release
+
+# Publishes @mindandscript/content to npm when a GitHub release is published.
+# Tag the release v<version>, matching packages/content/package.json.
+# Uses npm trusted publishing (OIDC): no npm token is stored in this repo.
+# One-time setup on npmjs.com: package settings, Trusted publishing, add
+# GitHub Actions with org MindAndScript, repo mas-content, workflow release.yml.
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment: npm
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+      # Trusted publishing needs npm 11.5.1 or later.
+      - run: npm install -g npm@latest
+      - run: npm ci
+      - name: Check the tag matches the package version
+        run: |
+          version=$(node -p "require('./packages/content/package.json').version")
+          sdk=$(grep -oE "SDK_VERSION = '[^']+'" packages/content/src/client.ts | cut -d"'" -f2)
+          tag="${GITHUB_REF_NAME#v}"
+          if [ "$version" != "$tag" ] || [ "$sdk" != "$tag" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME, package.json $version and SDK_VERSION $sdk must all match."
+            exit 1
+          fi
+      - run: npm run typecheck
+      - run: npm test
+      - name: Publish
+        run: |
+          tag="${GITHUB_REF_NAME#v}"
+          case "$tag" in *-*) dist=next ;; *) dist=latest ;; esac
+          npm publish -w packages/content --provenance --access public --tag "$dist"
