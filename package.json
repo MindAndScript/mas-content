@@ -7,9 +7,10 @@
     "starters/*"
   ],
   "scripts": {
-    "build": "npm run build --workspaces --if-present",
-    "test": "npm test --workspaces --if-present",
-    "typecheck": "npm run typecheck --workspaces --if-present"
+    "build": "npm run build -w packages/content",
+    "test": "npm test -w packages/content",
+    "typecheck": "npm run typecheck -w packages/content",
+    "mock-api": "node tools/mock-api.mjs"
   },
   "engines": {
     "node": ">=20.3"

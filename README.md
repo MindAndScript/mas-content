@@ -36,7 +36,8 @@ Full guide: [`packages/content`](packages/content/README.md).
 | Folder | What it is |
 |---|---|
 | [`packages/content`](packages/content) | [`@mindandscript/content`](packages/content/README.md): the API client, post styles, SEO helpers, React components and webhook verification |
-| [`starters`](starters) | Ready-to-deploy Next.js and Astro blogs (coming soon) |
+| [`starters/nextjs`](starters/nextjs) | A ready-to-deploy Next.js blog: post and tag pages, SEO, sitemap, RSS and webhook updates |
+| [`starters`](starters) | More starters; Astro is next |
 
 ## Working on this repo
 
