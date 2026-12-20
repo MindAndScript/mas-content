@@ -1,0 +1,25 @@
+{
+  "name": "mas-nextjs-starter",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A ready-to-deploy Next.js blog for the MAS for Business Content API.",
+  "license": "MIT",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "next typegen && tsc --noEmit"
+  },
+  "dependencies": {
+    "@mindandscript/content": "^0.1.2",
+    "next": "^16.5.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^24",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "typescript": "^5"
+  }
+}

@@ -35,3 +35,29 @@ jobs:
       - run: npm run build
       - name: Check the package contents
         run: npm pack --dry-run -w packages/content
+
+  nextjs-starter:
+    name: Next.js starter
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      # The starter uses the SDK from this repository, so build it first.
+      - run: npm run build
+      - run: npm run typecheck -w starters/nextjs
+      - name: Build against the mock Content API
+        env:
+          MAS_API_KEY: mns_test_mockorg1_0000000000000000000000000000000000000000000000000000000000000000
+          MAS_API_URL: http://127.0.0.1:4010/content/v1
+          SITE_URL: https://blog.example.com
+        run: |
+          node tools/mock-api.mjs &
+          for i in $(seq 1 20); do curl -s -o /dev/null http://127.0.0.1:4010/ && break; sleep 0.5; done
+          npm run build -w starters/nextjs
+          grep -q 'Every block in one post' starters/nextjs/.next/server/app/index.html
