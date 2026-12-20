@@ -134,8 +134,6 @@ Tips:
 
 ## Next.js (App Router)
 
-For a complete, ready-to-deploy blog, start from the [Next.js starter](https://github.com/MindAndScript/mas-content/tree/master/starters/nextjs). The pieces:
-
 ```tsx
 // app/blog/[slug]/page.tsx
 import { notFound } from 'next/navigation';
