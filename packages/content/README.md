@@ -1,12 +1,18 @@
 # @mindandscript/content
 
+[![npm version](https://img.shields.io/npm/v/@mindandscript/content?color=D4145A&label=npm)](https://www.npmjs.com/package/@mindandscript/content)
+[![CI](https://github.com/MindAndScript/mas-content/actions/workflows/ci.yml/badge.svg)](https://github.com/MindAndScript/mas-content/actions/workflows/ci.yml)
+[![TypeScript types included](https://img.shields.io/npm/types/@mindandscript/content)](https://www.npmjs.com/package/@mindandscript/content)
+[![Zero dependencies](https://img.shields.io/badge/dependencies-0-brightgreen)](https://www.npmjs.com/package/@mindandscript/content?activeTab=dependencies)
+[![License: MIT](https://img.shields.io/npm/l/@mindandscript/content)](https://github.com/MindAndScript/mas-content/blob/master/LICENSE)
+
+**[API docs](https://mindandscript.com/developers)** · **[GitHub](https://github.com/MindAndScript/mas-content)** · **[Changelog](https://github.com/MindAndScript/mas-content/blob/master/packages/content/CHANGELOG.md)** · **[MAS for Business](https://mindandscript.com/business)**
+
 The official client for the **MAS for Business Content API**. Fetch your organisation's posts, render them with ready-made styles, and ship full SEO metadata: canonical URLs, Open Graph, Twitter cards, JSON-LD, a sitemap and an RSS feed.
 
 - No runtime dependencies. Works on Node 20+, Next.js (Node and Edge), Astro, Remix, SvelteKit, Cloudflare Workers and Deno.
 - Fully typed.
 - Server side only. Your API key is secret, and the API sends no CORS headers.
-
-Full API reference: https://mindandscript.com/developers
 
 ## Install
 
@@ -93,7 +99,7 @@ Every selector has zero specificity, so your own CSS always wins. Restyle throug
 }
 ```
 
-The full list is at the top of `styles.css`. Dark mode follows the visitor's system setting, and also turns on under `[data-theme="dark"]` or `.dark` on any ancestor. `[data-theme="light"]` or `.light` keeps it light.
+The full list is at the top of [`styles.css`](https://github.com/MindAndScript/mas-content/blob/master/packages/content/styles.css). Dark mode follows the visitor's system setting, and also turns on under `[data-theme="dark"]` or `.dark` on any ancestor. `[data-theme="light"]` or `.light` keeps it light.
 
 Using Tailwind Typography or your own styles instead? Skip the stylesheet: the HTML uses plain elements plus `.callout[data-variant]`, `.mns-embed`, `ul[data-type="taskList"]` and `table.content-table`.
 
@@ -277,6 +283,12 @@ On the free plan, pages that show posts must show the Powered-by link. `org.powe
 
 The link carries `rel="nofollow"`. Search engines treat a link that every site must show as a condition of use as one that should not pass ranking credit, so it costs your site nothing. If you write the link yourself, add `rel="nofollow"` too.
 
+## Help and feedback
+
+- **Bugs and ideas:** [open an issue](https://github.com/MindAndScript/mas-content/issues/new/choose). Never paste your API key or webhook secret.
+- **Security problems:** report them privately, as [SECURITY.md](https://github.com/MindAndScript/mas-content/blob/master/SECURITY.md) explains.
+- **Questions about your account or the API:** developer@mindandscript.com
+
 ## License
 
-MIT
+[MIT](https://github.com/MindAndScript/mas-content/blob/master/LICENSE) © MindAndScript
