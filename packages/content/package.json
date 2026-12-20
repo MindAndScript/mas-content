@@ -1,8 +1,13 @@
 {
   "name": "@mindandscript/content",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Official client for the MAS for Business Content API: fetch your posts, render them with ready-made styles, and ship full SEO metadata.",
   "license": "MIT",
+  "author": {
+    "name": "MindAndScript",
+    "email": "developer@mindandscript.com",
+    "url": "https://mindandscript.com"
+  },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/MindAndScript/mas-content.git",
@@ -65,9 +70,15 @@
     "headless-cms",
     "blog",
     "content-api",
-    "seo",
+    "sdk",
+    "typescript",
+    "react",
     "nextjs",
-    "astro"
+    "astro",
+    "seo",
+    "sitemap",
+    "rss",
+    "webhooks"
   ],
   "homepage": "https://mindandscript.com/developers",
   "publishConfig": {

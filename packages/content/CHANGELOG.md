@@ -4,6 +4,13 @@ All notable changes to `@mindandscript/content`. Versions follow [semantic versi
 
 ## Unreleased
 
+## 0.1.2
+
+Documentation and package details only; no code changes.
+
+- README: badges, links to the API docs, GitHub and changelog, and a Help and feedback section.
+- Package details: author and more keywords, so the package is easier to find on npm.
+
 ## 0.1.1
 
 - `WebhookEvent` now includes the `ping` event sent by Send test, as `PingWebhookEvent`. Post events are `PostWebhookEvent`; check `event.event` to tell them apart.
