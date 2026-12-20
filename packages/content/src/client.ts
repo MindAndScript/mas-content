@@ -10,7 +10,7 @@ import type {
 } from './types.js';
 
 export const DEFAULT_BASE_URL = 'https://api.mindandscript.com/content/v1';
-export const SDK_VERSION = '0.1.2';
+export const SDK_VERSION = '0.1.3';
 
 const KEY_PATTERN = /^mns_(live|test)_[a-z0-9]{8}_[a-f0-9]{64}$/;
 const MAX_LIMIT = 50;

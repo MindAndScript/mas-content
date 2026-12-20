@@ -1,6 +1,6 @@
 {
   "name": "@mindandscript/content",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "Official client for the MAS for Business Content API: fetch your posts, render them with ready-made styles, and ship full SEO metadata.",
   "license": "MIT",
   "author": {

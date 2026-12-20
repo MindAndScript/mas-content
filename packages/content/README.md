@@ -65,7 +65,7 @@ Use a `mns_test_…` key while building: it also returns drafts, and its respons
 | `baseUrl` | `https://api.mindandscript.com/content/v1` | |
 | `retries` | `2` | Network errors, 5xx answers and rate limits of 10 seconds or less are retried with backoff |
 | `timeoutMs` | `10000` | Per attempt |
-| `requestInit` | none | Fetch options for every call, such as `{ next: { revalidate: 300 } }` |
+| `requestInit` | none | Fetch options for every call, such as `{ cache: 'no-store' }` |
 | `fetch` | global `fetch` | For tests or custom runtimes |
 
 Every method also takes per-call fetch options as its last argument: `signal`, `cache`, `headers` and Next.js `next`.
@@ -134,29 +134,80 @@ Tips:
 
 ## Next.js (App Router)
 
+For a complete, ready-to-deploy blog, start from the [Next.js starter](https://github.com/MindAndScript/mas-content/tree/master/starters/nextjs). The pieces below are for Next.js 16 with Cache Components, the default for new apps (`cacheComponents: true` and `partialPrefetching: true` in `next.config.ts`).
+
+Cache each call with `'use cache'`, under one tag a webhook can clear:
+
+```ts
+// lib/mas.ts
+import { cacheLife, cacheTag } from 'next/cache';
+import { createClient } from '@mindandscript/content';
+
+const mas = createClient({
+  apiKey: process.env.MAS_API_KEY!,
+  // 'use cache' below does the caching, so skip Next.js's fetch cache.
+  requestInit: { cache: 'no-store' },
+});
+
+// With a webhook, results are kept a day; without one, 5 minutes.
+function cached() {
+  cacheTag('mas');
+  const seconds = process.env.MAS_WEBHOOK_SECRET ? 86_400 : 300;
+  cacheLife({ stale: 300, revalidate: seconds, expire: seconds * 7 });
+}
+
+export async function getPosts() {
+  'use cache';
+  cached();
+  return (await mas.posts.list({ limit: 50 })).data;
+}
+
+export async function getPost(slug: string) {
+  'use cache';
+  cached();
+  return mas.posts.get(slug);
+}
+
+export async function getOrg() {
+  'use cache';
+  cached();
+  return mas.org();
+}
+
+export async function getSitemap() {
+  'use cache';
+  cached();
+  return mas.sitemap();
+}
+
+export const seo = { siteName: 'Acme', urlFor: (p: { slug: string }) => `https://acme.com/blog/${p.slug}` };
+```
+
 ```tsx
 // app/blog/[slug]/page.tsx
-import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
+import { notFound } from 'next/navigation';
 import { toMetadata } from '@mindandscript/content/seo';
 import { JsonLd, PostContent, PostCover, PoweredBy, TableOfContents } from '@mindandscript/content/react';
 import '@mindandscript/content/styles.css';
-import { mas } from '@/lib/mas';
+import { getOrg, getPost, getPosts, seo } from '@/lib/mas';
 
-export const revalidate = 300;
-const seo = { siteName: 'Acme', urlFor: (p: { slug: string }) => `https://acme.com/blog/${p.slug}` };
+// Every post is served as static HTML; an unknown slug gets a real 404.
+export const ensureStatic = 'navigation';
 
 export async function generateStaticParams() {
-  return (await mas.posts.all()).map((p) => ({ slug: p.slug }));
+  const posts = await getPosts();
+  // Next.js needs at least one slug at build time; this one answers 404.
+  return posts.length ? posts.map((p) => ({ slug: p.slug })) : [{ slug: 'none' }];
 }
 
-export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
-  const post = await mas.posts.get((await params).slug);
+export async function generateMetadata({ params }: PageProps<'/blog/[slug]'>): Promise<Metadata> {
+  const post = await getPost((await params).slug);
   return post ? toMetadata(post, seo) : {};
 }
 
-export default async function PostPage({ params }: { params: Promise<{ slug: string }> }) {
-  const [post, org] = await Promise.all([mas.posts.get((await params).slug), mas.org()]);
+export default async function PostPage({ params }: PageProps<'/blog/[slug]'>) {
+  const [post, org] = await Promise.all([getPost((await params).slug), getOrg()]);
   if (!post) notFound();
 
   return (
@@ -176,39 +227,36 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
 // app/sitemap.ts
 import type { MetadataRoute } from 'next';
 import { sitemapUrls } from '@mindandscript/content/seo';
-import { mas } from '@/lib/mas';
+import { getSitemap, seo } from '@/lib/mas';
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  return sitemapUrls(await mas.sitemap(), { urlFor: (p) => `https://acme.com/blog/${p.slug}` });
+  return sitemapUrls(await getSitemap(), seo);
 }
 ```
 
 ```ts
 // app/rss.xml/route.ts
 import { rssXml } from '@mindandscript/content/seo';
-import { mas } from '@/lib/mas';
-
-export const revalidate = 300;
+import { getPosts, seo } from '@/lib/mas';
 
 export async function GET() {
-  const { data } = await mas.posts.list({ limit: 20 });
   const xml = rssXml({
     title: 'Acme blog',
     siteUrl: 'https://acme.com/blog',
     feedUrl: 'https://acme.com/rss.xml',
     language: 'en',
-    posts: data,
-    urlFor: (p) => `https://acme.com/blog/${p.slug}`,
+    posts: (await getPosts()).slice(0, 20),
+    urlFor: seo.urlFor,
   });
   return new Response(xml, { headers: { 'Content-Type': 'application/rss+xml; charset=utf-8' } });
 }
 ```
 
-Refresh pages the moment a post changes with a webhook:
+Refresh pages the moment a post changes with a webhook. Clearing the tag refreshes the post, lists, the sitemap and the feed:
 
 ```ts
 // app/api/mas-webhook/route.ts
-import { revalidatePath } from 'next/cache';
+import { revalidateTag } from 'next/cache';
 import { verifyWebhook, WebhookVerificationError } from '@mindandscript/content/webhooks';
 
 export async function POST(request: Request) {
@@ -218,10 +266,9 @@ export async function POST(request: Request) {
       headers: request.headers,
       secret: process.env.MAS_WEBHOOK_SECRET!,
     });
-    if (event.event === 'ping') return new Response(null, { status: 204 }); // Send test
-    revalidatePath(`/blog/${event.data.slug}`);
-    if (event.data.previousSlug) revalidatePath(`/blog/${event.data.previousSlug}`);
-    revalidatePath('/blog');
+    // `ping` is the portal's Send test. `expire: 0` makes the next visitor
+    // wait for the new version instead of seeing the old one.
+    if (event.event !== 'ping') revalidateTag('mas', { expire: 0 });
     return new Response(null, { status: 204 });
   } catch (error) {
     if (error instanceof WebhookVerificationError) return new Response('Invalid signature', { status: 401 });
@@ -229,6 +276,8 @@ export async function POST(request: Request) {
   }
 }
 ```
+
+On Next.js 15, or with Cache Components turned off, leave out `'use cache'`, `cacheLife`, `cacheTag` and `ensureStatic`. Instead pass `requestInit: { next: { revalidate: 300, tags: ['mas'] } }` to `createClient`, and call `revalidateTag('mas')` in the webhook route.
 
 ## Astro
 
