@@ -1,0 +1,443 @@
+/*
+ * @mindandscript/content styles
+ *
+ * Styles the HTML the Content API returns, inside an element with the class
+ * `mns-content` (the React <PostContent> adds it). Every selector is wrapped
+ * in :where(), so it has zero specificity: any rule of your own wins without
+ * !important. Restyle through the custom properties below, for example
+ *
+ *   .mns-content { --mns-link: #0a7; --mns-font-body: Georgia, serif; }
+ *
+ * Dark mode follows the visitor's system setting, and also turns on under
+ * [data-theme="dark"] or .dark on any ancestor. [data-theme="light"] or
+ * .light on an ancestor keeps it light.
+ */
+
+/* ---------- Tokens ---------- */
+
+:where(.mns-content, .mns-toc, .mns-cover, .mns-powered-by) {
+  --mns-font-body: inherit;
+  --mns-font-heading: inherit;
+  --mns-font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  --mns-font-size: 1.125rem;
+  --mns-line-height: 1.75;
+  --mns-measure: 70ch;
+  --mns-gap: 1.25em;
+  --mns-radius: 0.75rem;
+  --mns-scroll-margin: 5rem;
+
+  --mns-text: #1f2328;
+  --mns-text-muted: #59636e;
+  --mns-heading: #0d1117;
+  --mns-link: #4f46e5;
+  --mns-link-hover: #3730a3;
+  --mns-accent: #6366f1;
+  --mns-border: #d8dee4;
+  --mns-surface: #f6f8fa;
+  --mns-mark: #fff3a3;
+  --mns-mark-text: inherit;
+  --mns-code-bg: #0f172a;
+  --mns-code-text: #e2e8f0;
+  --mns-inline-code-bg: #eff1f3;
+
+  --mns-callout-info-bg: #eef4ff;
+  --mns-callout-info-border: #3b82f6;
+  --mns-callout-tip-bg: #ecfdf3;
+  --mns-callout-tip-border: #16a34a;
+  --mns-callout-warning-bg: #fff8e6;
+  --mns-callout-warning-border: #d97706;
+}
+
+/* Dark: an explicit theme on an ancestor... */
+:where([data-theme="dark"], .dark) :where(.mns-content, .mns-toc, .mns-cover, .mns-powered-by) {
+  --mns-text: #d1d7e0;
+  --mns-text-muted: #9198a1;
+  --mns-heading: #f0f6fc;
+  --mns-link: #a5b4fc;
+  --mns-link-hover: #c7d2fe;
+  --mns-accent: #818cf8;
+  --mns-border: #3d444d;
+  --mns-surface: #151b23;
+  --mns-mark: #6b5b00;
+  --mns-mark-text: #fff8c5;
+  --mns-code-bg: #1c2333;
+  --mns-inline-code-bg: #262c36;
+  --mns-callout-info-bg: #13233f;
+  --mns-callout-tip-bg: #0f2a1b;
+  --mns-callout-warning-bg: #33240a;
+}
+
+/* ...or the system setting, unless an ancestor asks for light. */
+@media (prefers-color-scheme: dark) {
+  :where(.mns-content, .mns-toc, .mns-cover, .mns-powered-by):where(:not([data-theme="light"] *, .light *)) {
+    --mns-text: #d1d7e0;
+    --mns-text-muted: #9198a1;
+    --mns-heading: #f0f6fc;
+    --mns-link: #a5b4fc;
+    --mns-link-hover: #c7d2fe;
+    --mns-accent: #818cf8;
+    --mns-border: #3d444d;
+    --mns-surface: #151b23;
+    --mns-mark: #6b5b00;
+    --mns-mark-text: #fff8c5;
+    --mns-code-bg: #1c2333;
+    --mns-inline-code-bg: #262c36;
+    --mns-callout-info-bg: #13233f;
+    --mns-callout-tip-bg: #0f2a1b;
+    --mns-callout-warning-bg: #33240a;
+  }
+}
+
+/* ---------- Body text ---------- */
+
+:where(.mns-content) {
+  max-width: var(--mns-measure);
+  font-family: var(--mns-font-body);
+  font-size: var(--mns-font-size);
+  line-height: var(--mns-line-height);
+  color: var(--mns-text);
+  overflow-wrap: break-word;
+  -webkit-text-size-adjust: 100%;
+}
+
+:where(.mns-content) :where(*) {
+  box-sizing: border-box;
+}
+
+/* Even spacing between blocks, none above the first. */
+:where(.mns-content) > :where(*) {
+  margin-block: 0;
+}
+:where(.mns-content) > :where(* + *) {
+  margin-block-start: var(--mns-gap);
+}
+
+:where(.mns-content) :where(p) {
+  margin-block: 0;
+}
+:where(.mns-content) :where(p + p) {
+  margin-block-start: var(--mns-gap);
+}
+
+/* ---------- Headings ---------- */
+
+:where(.mns-content) :where(h1, h2, h3, h4, h5, h6) {
+  font-family: var(--mns-font-heading);
+  color: var(--mns-heading);
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+  scroll-margin-top: var(--mns-scroll-margin);
+}
+
+/* Post titles render outside the body as the page's h1, so body headings start one step down. */
+:where(.mns-content) :where(h1) { font-size: 1.875em; }
+:where(.mns-content) :where(h2) { font-size: 1.5em; }
+:where(.mns-content) :where(h3) { font-size: 1.25em; }
+:where(.mns-content) :where(h4) { font-size: 1.1em; }
+:where(.mns-content) :where(h5, h6) { font-size: 1em; }
+
+:where(.mns-content) > :where(h1, h2, h3, h4, h5, h6):where(:not(:first-child)) {
+  margin-block-start: calc(var(--mns-gap) * 1.8);
+}
+:where(.mns-content) > :where(h1, h2, h3, h4, h5, h6) + :where(*) {
+  margin-block-start: calc(var(--mns-gap) * 0.6);
+}
+
+/* ---------- Inline ---------- */
+
+:where(.mns-content) :where(a) {
+  color: var(--mns-link);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+:where(.mns-content) :where(a:hover) {
+  color: var(--mns-link-hover);
+  text-decoration-thickness: 2px;
+}
+:where(.mns-content) :where(a:focus-visible) {
+  outline: 2px solid var(--mns-accent);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+:where(.mns-content) :where(strong, b) { font-weight: 700; }
+:where(.mns-content) :where(mark) {
+  background: var(--mns-mark);
+  color: var(--mns-mark-text);
+  padding: 0.05em 0.15em;
+  border-radius: 0.2em;
+}
+
+:where(.mns-content) :where(code) {
+  font-family: var(--mns-font-mono);
+  font-size: 0.875em;
+}
+:where(.mns-content) :where(:not(pre) > code) {
+  background: var(--mns-inline-code-bg);
+  padding: 0.15em 0.4em;
+  border-radius: 0.375em;
+}
+
+/* ---------- Lists ---------- */
+
+:where(.mns-content) :where(ul, ol) {
+  padding-inline-start: 1.6em;
+}
+:where(.mns-content) :where(ul) { list-style-type: disc; }
+:where(.mns-content) :where(ol) { list-style-type: decimal; }
+:where(.mns-content) :where(li) {
+  padding-inline-start: 0.25em;
+}
+:where(.mns-content) :where(li + li) {
+  margin-block-start: 0.4em;
+}
+:where(.mns-content) :where(li > ul, li > ol) {
+  margin-block-start: 0.4em;
+}
+:where(.mns-content) :where(li::marker) {
+  color: var(--mns-text-muted);
+}
+
+/* Task lists: <ul data-type="taskList"><li data-checked><label><input></label><div>…</div></li> */
+:where(.mns-content) :where(ul[data-type="taskList"]) {
+  list-style: none;
+  padding-inline-start: 0;
+}
+:where(.mns-content) :where(li[data-type="taskItem"]) {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6em;
+  padding-inline-start: 0;
+}
+:where(.mns-content) :where(li[data-type="taskItem"] > label) {
+  flex: none;
+  display: inline-flex;
+  margin-block-start: 0.3em;
+}
+:where(.mns-content) :where(li[data-type="taskItem"] input[type="checkbox"]) {
+  width: 1em;
+  height: 1em;
+  margin: 0;
+  accent-color: var(--mns-accent);
+}
+:where(.mns-content) :where(li[data-type="taskItem"] > div) {
+  flex: 1;
+  min-width: 0;
+}
+:where(.mns-content) :where(li[data-checked="true"] > div) {
+  color: var(--mns-text-muted);
+  text-decoration: line-through;
+}
+:where(.mns-content) :where(li[data-type="taskItem"] ul[data-type="taskList"]) {
+  margin-block-start: 0.4em;
+}
+
+/* ---------- Quotes, rules ---------- */
+
+:where(.mns-content) :where(blockquote) {
+  margin-inline: 0;
+  padding: 0.25em 0 0.25em 1.1em;
+  border-inline-start: 4px solid var(--mns-accent);
+  color: var(--mns-text);
+  font-style: italic;
+}
+
+:where(.mns-content) :where(hr) {
+  border: 0;
+  border-block-start: 1px solid var(--mns-border);
+  margin-block: calc(var(--mns-gap) * 2);
+}
+
+/* ---------- Code blocks ---------- */
+
+:where(.mns-content) :where(pre) {
+  background: var(--mns-code-bg);
+  color: var(--mns-code-text);
+  padding: 1.1em 1.25em;
+  border-radius: var(--mns-radius);
+  overflow-x: auto;
+  font-size: 0.875em;
+  line-height: 1.65;
+  tab-size: 2;
+  -webkit-overflow-scrolling: touch;
+}
+:where(.mns-content) :where(pre code) {
+  font-size: inherit;
+  background: none;
+  padding: 0;
+  color: inherit;
+  white-space: pre;
+}
+
+/* ---------- Images ---------- */
+
+:where(.mns-content) :where(img) {
+  max-width: 100%;
+  height: auto;
+  border-radius: var(--mns-radius);
+}
+:where(.mns-content) :where(figure) {
+  margin-inline: 0;
+}
+:where(.mns-content) :where(figure img) {
+  display: block;
+  margin-inline: auto;
+  background: var(--mns-surface);
+}
+:where(.mns-content) :where(figcaption) {
+  margin-block-start: 0.6em;
+  text-align: center;
+  font-size: 0.875em;
+  line-height: 1.5;
+  color: var(--mns-text-muted);
+}
+
+/* ---------- Callouts: <div class="callout" data-variant="info|tip|warning"> ---------- */
+
+:where(.mns-content) :where(.callout) {
+  --mns-callout-bg: var(--mns-callout-info-bg);
+  --mns-callout-border: var(--mns-callout-info-border);
+  background: var(--mns-callout-bg);
+  border-inline-start: 4px solid var(--mns-callout-border);
+  border-radius: calc(var(--mns-radius) * 0.6);
+  padding: 0.9em 1.1em;
+}
+:where(.mns-content) :where(.callout[data-variant="tip"]) {
+  --mns-callout-bg: var(--mns-callout-tip-bg);
+  --mns-callout-border: var(--mns-callout-tip-border);
+}
+:where(.mns-content) :where(.callout[data-variant="warning"]) {
+  --mns-callout-bg: var(--mns-callout-warning-bg);
+  --mns-callout-border: var(--mns-callout-warning-border);
+}
+:where(.mns-content) :where(.callout > p + p) {
+  margin-block-start: 0.6em;
+}
+
+/* ---------- Link cards: <div class="mns-embed"><a>…</a></div> ---------- */
+
+:where(.mns-content) :where(.mns-embed > a) {
+  display: block;
+  padding: 0.9em 1.1em;
+  border: 1px solid var(--mns-border);
+  border-radius: var(--mns-radius);
+  background: var(--mns-surface);
+  color: inherit;
+  text-decoration: none;
+}
+:where(.mns-content) :where(.mns-embed > a:hover) {
+  border-color: var(--mns-accent);
+}
+:where(.mns-content) :where(.mns-embed-title) {
+  display: block;
+  font-weight: 600;
+  color: var(--mns-heading);
+}
+:where(.mns-content) :where(.mns-embed-description) {
+  display: block;
+  margin-block-start: 0.25em;
+  font-size: 0.9em;
+  color: var(--mns-text-muted);
+}
+
+/* ---------- Tables: <table class="content-table"> ----------
+ * The table itself scrolls sideways on narrow screens, so wide tables never
+ * widen the page. Cells keep the column widths authors set. */
+
+:where(.mns-content) :where(table) {
+  display: block;
+  width: max-content;
+  max-width: 100%;
+  overflow-x: auto;
+  border-collapse: collapse;
+  border: 1px solid var(--mns-border);
+  border-radius: var(--mns-radius);
+  font-size: 0.9375em;
+  -webkit-overflow-scrolling: touch;
+}
+:where(.mns-content) :where(th, td) {
+  padding: 0.6em 0.85em;
+  border: 1px solid var(--mns-border);
+  text-align: start;
+  vertical-align: top;
+  min-width: 6em;
+}
+:where(.mns-content) :where(tr:first-child > *) { border-block-start: 0; }
+:where(.mns-content) :where(tr:last-child > *) { border-block-end: 0; }
+:where(.mns-content) :where(tr > :first-child) { border-inline-start: 0; }
+:where(.mns-content) :where(tr > :last-child) { border-inline-end: 0; }
+:where(.mns-content) :where(th) {
+  background: var(--mns-surface);
+  color: var(--mns-heading);
+  font-weight: 600;
+}
+:where(.mns-content) :where(th > p, td > p) {
+  margin: 0;
+  line-height: 1.55;
+}
+
+/* ---------- Table of contents (<TableOfContents>) ---------- */
+
+:where(.mns-toc) {
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+:where(.mns-toc) :where(ol) {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+:where(.mns-toc) :where(li) {
+  padding-inline-start: calc(var(--mns-toc-depth, 0) * 1em);
+}
+:where(.mns-toc) :where(li + li) {
+  margin-block-start: 0.4em;
+}
+:where(.mns-toc) :where(a) {
+  color: var(--mns-text-muted);
+  text-decoration: none;
+}
+:where(.mns-toc) :where(a:hover, a:focus-visible) {
+  color: var(--mns-link);
+  text-decoration: underline;
+}
+
+/* ---------- Cover (<PostCover>) and Powered-by (<PoweredBy>) ---------- */
+
+:where(.mns-cover) {
+  margin: 0;
+}
+:where(.mns-cover) :where(img) {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--mns-radius);
+  background: var(--mns-surface);
+}
+
+:where(.mns-powered-by) {
+  font-size: 0.8125rem;
+  color: var(--mns-text-muted);
+}
+:where(.mns-powered-by) :where(a) {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+/* ---------- Print ---------- */
+
+@media print {
+  :where(.mns-content) :where(pre, figure, table, .callout, .mns-embed) {
+    break-inside: avoid;
+  }
+  :where(.mns-content) :where(pre) {
+    background: none;
+    color: inherit;
+    border: 1px solid var(--mns-border);
+    white-space: pre-wrap;
+  }
+}
